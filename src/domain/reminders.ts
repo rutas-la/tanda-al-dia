@@ -93,9 +93,11 @@ export function renderMessage(key: TemplateKey, ctx: MessageContext): string {
   switch (key) {
     case 'late': {
       const days = group.maxDaysLate;
+      // once those pots were handed over (the organizer covered the gap), "so the pot is complete" no longer applies
+      const potsPending = group.lateRounds.some((n) => !summary.rounds[n - 1]?.payout);
       return `${intro} Está pendiente tu aporte ${turnsLabel(group.lateRounds)} por ${money(group.late)}${numbers}${
         days > 0 ? `, con ${days === 1 ? '1 día' : `${days} días`} de atraso` : ''
-      }. ¿Me lo puedes pasar hoy? Así le entregamos el pozo completo a quien le toca. Si ya pagaste, avísame y lo corrijo. ¡Gracias!`;
+      }. ¿Me lo puedes pasar hoy?${potsPending ? ' Así le entregamos el pozo completo a quien le toca.' : ''} Si ya pagaste, avísame y lo corrijo. ¡Gracias!`;
     }
     case 'upcoming': {
       const n = nextShare(group);
@@ -113,7 +115,7 @@ export function renderMessage(key: TemplateKey, ctx: MessageContext): string {
     }
     case 'thanks': {
       const pending = group.dueNow;
-      return `Hola ${name}, ${ctx.organizer.trim() ? `${ctx.organizer.trim()} confirma` : 'confirmo'} que recibí tu aporte para ${tanda}. ${
+      return `Hola ${name}, ${ctx.organizer.trim() ? `${ctx.organizer.trim()} te confirma que recibió` : 'te confirmo que recibí'} tu aporte para ${tanda}. ${
         pending > 0 ? `Queda pendiente ${money(pending)}.` : '¡Estás al día, gracias!'
       }`;
     }

@@ -1,5 +1,5 @@
 import { formatDateHuman } from './dates';
-import { formatMoney } from './money';
+import { currencyDecimals, formatMoney } from './money';
 import { tandaTitle } from './reminders';
 import { frequencyLabel } from './schedule';
 import { TandaSummary } from './types';
@@ -13,9 +13,15 @@ export function csvCell(v: string | number): string {
   return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+/** Plain number a spreadsheet can add up: 1500.5 -> "1500.50", COP 15000 -> "15000". */
+function plain(cents: number, currency: string): string {
+  const d = currencyDecimals(currency);
+  return (cents / 10 ** d).toFixed(d);
+}
+
 export function tandaCsv(summary: TandaSummary, currency: string): string {
-  const head = ['Turno', 'Fecha', 'Cobra', 'Teléfono', 'Recaudado', 'Esperado', 'Pozo entregado', 'Fecha de entrega'];
-  const money = (c: number) => formatMoney(c, currency);
+  const head = ['Turno', 'Fecha', 'Cobra', 'Teléfono', `Recaudado (${currency})`, `Esperado (${currency})`, `Pozo entregado (${currency})`, 'Fecha de entrega'];
+  const money = (c: number) => plain(c, currency);
   const rows = summary.rounds.map((r) => [
     r.round,
     r.date,
@@ -26,7 +32,7 @@ export function tandaCsv(summary: TandaSummary, currency: string): string {
     r.payout ? money(r.payout.amount) : '',
     r.payout?.date ?? '',
   ]);
-  const people = [['Número', 'Participante', 'Teléfono', 'Aportado', 'Total a aportar', 'Atrasado', 'Turnos atrasados']];
+  const people = [['Número', 'Participante', 'Teléfono', `Aportado (${currency})`, `Total a aportar (${currency})`, `Atrasado (${currency})`, 'Turnos atrasados']];
   for (const s of summary.slots)
     people.push([String(s.slot.position), s.person?.name ?? '', s.person?.phone ?? '', money(s.paid), money(s.totalDue), money(s.late), s.lateRounds.join(' ')]);
   const lines = [head, ...rows, [], ...people].map((r) => r.map((c) => csvCell(c as string | number)).join(','));

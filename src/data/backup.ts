@@ -11,7 +11,7 @@ export const MAX_BACKUP_BYTES = 30 * 1024 * 1024;
 const COLS = {
   tandas: ['id', 'name', 'amount', 'frequency', 'start_date', 'recipient_pays', 'commission', 'closed_at', 'note', 'created_at', 'updated_at'],
   people: ['id', 'name', 'phone', 'note', 'created_at', 'updated_at'],
-  slots: ['id', 'tanda_id', 'person_id', 'position', 'created_at', 'updated_at'],
+  slots: ['id', 'tanda_id', 'person_id', 'position', 'holder_since', 'created_at', 'updated_at'],
   payments: ['id', 'slot_id', 'amount', 'date', 'method', 'note', 'receipt_no', 'created_at', 'updated_at'],
   payouts: ['id', 'tanda_id', 'round', 'amount', 'date', 'note', 'created_at', 'updated_at'],
 } as const;
@@ -91,6 +91,7 @@ function validRow(t: Table, r: unknown, i: number): Row {
     case 'slots':
       check(isId(o.tanda_id) && isId(o.person_id), `${w}: referencias`);
       check(int(o.position, 1, MAX_SLOTS + 1), `${w}: turno`);
+      check(nul(o.holder_since) || date(o.holder_since), `${w}: titular`);
       break;
     case 'payments':
       check(isId(o.slot_id), `${w}: número`);
@@ -146,8 +147,11 @@ export function parseBackup(text: string): Backup {
     const pos = rows.slots.filter((s) => s.tanda_id === t.id).map((s) => s.position as number).sort((a, b) => a - b);
     check(pos.length >= 2 && pos.every((p, i) => p === i + 1), `tanda ${t.name}: turnos`);
     const rounds = rows.payouts.filter((p) => p.tanda_id === t.id).map((p) => p.round as number);
-    check(new Set(rounds).size === rounds.length && rounds.every((r) => r <= pos.length), `tanda ${t.name}: entregas`);
+    const sorted = [...rounds].sort((a, b) => a - b);
+    // pots are delivered in order: turns 1..k, no gaps or repeats
+    check(sorted.every((r, i) => r === i + 1) && sorted.length <= pos.length, `tanda ${t.name}: entregas`);
     const size = pos.length;
+    check((t.commission as number) < (t.amount as number) * (t.recipient_pays ? size : size - 1), `tanda ${t.name}: comisión`);
     const total = (t.amount as number) * (t.recipient_pays ? size : size - 1);
     for (const s of rows.slots.filter((x) => x.tanda_id === t.id)) {
       const paid = rows.payments.filter((p) => p.slot_id === s.id).reduce((a, p) => a + (p.amount as number), 0);

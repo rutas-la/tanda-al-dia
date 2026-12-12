@@ -15,12 +15,19 @@ import { useApp } from '../../../state/AppContext';
 import { goBack } from '../../../services/nav';
 
 export default function Pay() {
-  const { id, slot: slotId } = useLocalSearchParams<{ id: string; slot: string }>();
+  const { id, slot: initialSlot } = useLocalSearchParams<{ id: string; slot: string }>();
   const { summaryById, settings, repo, reload, today, payments } = useApp();
   const x = summaryById.get(id);
+  const [slotId, setSlotId] = useState(initialSlot);
   const sl = x?.slots.find((s) => s.slot.id === slotId);
+  // someone with several numbers pays each one separately (every number has its own turns)
+  const siblings = x && sl ? x.slots.filter((s) => s.slot.person_id === sl.slot.person_id) : [];
+  const suggested = (s: NonNullable<typeof sl>) => {
+    const next = s.rounds.find((r) => r.remaining > 0)?.remaining ?? 0;
+    return centsToInput(s.dueNow > 0 ? s.dueNow : next, settings.currency);
+  };
   const nextShare = sl?.rounds.find((r) => r.remaining > 0)?.remaining ?? 0;
-  const [amount, setAmount] = useState(sl ? centsToInput(sl.dueNow > 0 ? sl.dueNow : nextShare || 0, settings.currency) : '');
+  const [amount, setAmount] = useState(sl ? suggested(sl) : '');
   const [date, setDate] = useState(today);
   const [method, setMethod] = useState<PayMethod>('cash');
   const [note, setNote] = useState('');
@@ -89,6 +96,27 @@ export default function Pay() {
         <Text style={[s.muted, { marginBottom: 14 }]}>
           Número {sl.slot.position} · le falta aportar {money(sl.remaining)} en total
         </Text>
+        {siblings.length > 1 ? (
+          <View testID="pick-number" style={{ marginBottom: 10 }}>
+            <Text style={s.label}>Tiene {siblings.length} números: ¿a cuál va este aporte?</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {siblings.map((o) => (
+                <Chip
+                  key={o.slot.id}
+                  testID={`number-${o.slot.position}`}
+                  label={`N.º ${o.slot.position}${o.dueNow > 0 ? ` · debe ${money(o.dueNow)}` : o.remaining === 0 ? ' · completo' : ''}`}
+                  active={o.slot.id === sl.slot.id}
+                  onPress={() => {
+                    setSlotId(o.slot.id);
+                    setAmount(suggested(o));
+                    setError(null);
+                  }}
+                />
+              ))}
+            </View>
+            <Text style={s.hint}>Si paga por todos, registra un aporte para cada número.</Text>
+          </View>
+        ) : null}
         {sl.remaining === 0 ? (
           <Text style={[s.muted, { marginBottom: 12 }]}>Este número ya completó todos sus aportes. 🎉</Text>
         ) : (

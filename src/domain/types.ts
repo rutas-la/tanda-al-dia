@@ -42,6 +42,8 @@ export interface Slot extends Row {
   tanda_id: string;
   person_id: string;
   position: number;
+  /** Date the current holder took the number over (null = since the start). Earlier turns are not in their history. */
+  holder_since: ISODate | null;
 }
 
 export type PayMethod = 'cash' | 'transfer' | 'other';

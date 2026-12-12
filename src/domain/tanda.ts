@@ -214,6 +214,8 @@ export function reliability(slotSummaries: SlotSummary[], graceDays = 0): Reliab
   for (const s of slotSummaries)
     for (const r of s.rounds) {
       if (r.due === 0) continue;
+      // turns before the current holder took the number over belong to someone else's history
+      if (s.slot.holder_since && r.date < s.slot.holder_since) continue;
       if (r.status === 'paid') {
         if ((r.daysLate ?? 0) > graceDays) {
           late += 1;

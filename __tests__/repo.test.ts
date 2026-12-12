@@ -1,4 +1,5 @@
 import { ValidationError } from '../src/data/repo';
+import { reliability } from '../src/domain/tanda';
 import { base, names, setup, summary } from './helpers/setup';
 
 const slotsOf = async (repo: Awaited<ReturnType<typeof setup>>['repo'], tandaId: string) =>
@@ -167,6 +168,32 @@ describe('payments', () => {
     const p4 = await repo.addPayment({ slotId: b.id, amount: 100, date: '2027-01-06', method: 'cash' });
     expect(p4.receipt_no).toBe(4);
     expect(await repo.slotRemaining(b.id)).toBe(1900);
+  });
+});
+
+describe('dates and holders', () => {
+  it('payments and deliveries cannot be dated in the future', async () => {
+    const { repo } = await setup();
+    const t = await repo.createTanda(base(), names('Ana', 'Beto'));
+    const [a] = await slotsOf(repo, t.id);
+    await expect(repo.addPayment({ slotId: a.id, amount: 100, date: '2030-01-02', method: 'cash' })).rejects.toThrow('futura');
+    await expect(repo.addPayout({ tandaId: t.id, round: 1, amount: 100, date: '2030-01-02' })).rejects.toThrow('futura');
+    await repo.addPayment({ slotId: a.id, amount: 100, date: '2030-01-01', method: 'cash' });
+  });
+
+  it('a new holder does not inherit the old holder’s track record', async () => {
+    const { repo } = await setup();
+    const t = await repo.createTanda(base({ startDate: '2029-12-01' }), names('Beto', 'Caro', 'Dani', 'Eli', 'Fer', 'Gabi'));
+    const [b] = await slotsOf(repo, t.id);
+    await repo.addPayment({ slotId: b.id, amount: 1000, date: '2029-12-20', method: 'cash' });
+    await repo.changeHolder(b.id, { name: 'Nueva' });
+    expect((await slotsOf(repo, t.id))[0].holder_since).toBe('2030-01-01');
+    const x = await summary(repo, t.id, '2030-01-20');
+    // only the 2030-01-05 turn is hers (unpaid); the December turns, one paid late by Beto, are not
+    expect(reliability([x.slots[0]])).toMatchObject({ counted: 1, onTime: 0, late: 0, unpaid: 1 });
+    // changing to the same person keeps the history
+    await repo.changeHolder(b.id, { personId: (await slotsOf(repo, t.id))[0].person_id });
+    expect((await slotsOf(repo, t.id))[0].holder_since).toBe('2030-01-01');
   });
 });
 

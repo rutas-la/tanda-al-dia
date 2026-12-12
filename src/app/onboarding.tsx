@@ -37,7 +37,7 @@ export default function Onboarding() {
         </Text>
         <Card style={{ marginBottom: 18 }}>
           <Text style={{ color: s.muted.color, fontSize: 14 }}>
-            🔒 Todo queda en tu teléfono: sin cuentas, sin internet y sin mover dinero. La app solo lleva las cuentas; el dinero lo manejas tú como siempre.
+            🔒 Todo queda en tu teléfono: sin cuentas, sin servidores y sin mover dinero. La app solo lleva las cuentas; el dinero lo manejas tú como siempre.
           </Text>
         </Card>
         <Field

@@ -23,7 +23,9 @@ export default function PayoutScreen() {
   const [busy, setBusy] = useState(false);
   const money = (c: number) => formatMoney(c, settings.currency);
 
-  if (!x || !r || x.closed) return <Empty title="No hay pozo por entregar" text="Todos los pozos de esta tanda ya se entregaron." icon="🎉" />;
+  if (!x) return <Empty title="Tanda no encontrada" text="Puede que se haya eliminado." />;
+  if (x.closed) return <Empty title="Tanda cerrada" text="Vuelve a abrirla en los ajustes de la tanda para entregar pozos." icon="🔒" />;
+  if (!r) return <Empty title="No hay pozo por entregar" text="Todos los pozos de esta tanda ya se entregaron." icon="🎉" />;
   const short = r.expected - r.collected;
 
   const save = async () => {

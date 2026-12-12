@@ -64,6 +64,9 @@ describe('backup', () => {
     ['pot for a turn that does not exist', (b) => (b.payouts[0].round = 4), /entregas/],
     ['pot delivered twice', (b) => b.payouts.push({ ...b.payouts[0], id: 'ffffffff-1111' }), /entregas/],
     ['duplicated id', (b) => b.people.push({ ...b.people[0] }), /ids repetidos/],
+    ['commission bigger than the pot', (b) => (b.tandas[0].commission = 999999), /comisión/],
+    ['pot of turn 2 without turn 1', (b) => (b.payouts[0].round = 2), /entregas/],
+    ['bad holder date', (b) => (b.slots[0].holder_since = 'ayer'), /titular/],
     ['overpaid number', (b) => (b.payments[0].amount = 999999), /pagos de más/],
   ])('rejects %s', async (_name, mutate, msg) => {
     const b = await valid();

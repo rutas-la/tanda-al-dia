@@ -1,4 +1,4 @@
-import { isValidISODate } from '../domain/dates';
+import { isValidISODate, todayISO } from '../domain/dates';
 import { isFrequency, MAX_SLOTS } from '../domain/schedule';
 import { expectedPerRound } from '../domain/tanda';
 import { Cents, Frequency, ISODate, PayMethod, Payment, Payout, Person, Slot, Tanda } from '../domain/types';
@@ -50,7 +50,7 @@ const METHODS: PayMethod[] = ['cash', 'transfer', 'other'];
 export const COLUMNS = {
   tandas: 'id,name,amount,frequency,start_date,recipient_pays,commission,closed_at,note,created_at,updated_at,deleted_at',
   people: 'id,name,phone,note,created_at,updated_at,deleted_at',
-  slots: 'id,tanda_id,person_id,position,created_at,updated_at,deleted_at',
+  slots: 'id,tanda_id,person_id,position,holder_since,created_at,updated_at,deleted_at',
   payments: 'id,slot_id,amount,date,method,note,receipt_no,created_at,updated_at,deleted_at',
   payouts: 'id,tanda_id,round,amount,date,note,created_at,updated_at,deleted_at',
 };
@@ -74,6 +74,8 @@ export class Repo {
     private db: SqlDb,
     private newId: IdFn,
     private now: ClockFn = () => new Date().toISOString(),
+    /** Device's local date; payments and deliveries cannot be dated after it. */
+    private today: () => string = () => todayISO(),
   ) {}
 
   // ---------- settings ----------
@@ -202,7 +204,7 @@ export class Repo {
       let pos = 0;
       for (const m of members) {
         const personId = await this.personFor(tx, m, t);
-        await tx.runAsync(`INSERT INTO slots (${T.slots}) VALUES (?,?,?,?,?,?,NULL)`, [this.newId(), id, personId, ++pos, t, t]);
+        await tx.runAsync(`INSERT INTO slots (${T.slots}) VALUES (?,?,?,?,NULL,?,?,NULL)`, [this.newId(), id, personId, ++pos, t, t]);
       }
     });
     return (await this.db.getFirstAsync<Tanda>(`SELECT ${T.tandas} FROM tandas WHERE id=?`, [id]))!;
@@ -266,7 +268,7 @@ export class Repo {
       const size = await this.sizeTx(tx, tandaId);
       need(size < MAX_SLOTS, `Máximo ${MAX_SLOTS} números por tanda`);
       const personId = await this.personFor(tx, ref, t);
-      await tx.runAsync(`INSERT INTO slots (${T.slots}) VALUES (?,?,?,?,?,?,NULL)`, [id, tandaId, personId, size + 1, t, t]);
+      await tx.runAsync(`INSERT INTO slots (${T.slots}) VALUES (?,?,?,?,NULL,?,?,NULL)`, [id, tandaId, personId, size + 1, t, t]);
     });
     return (await this.db.getFirstAsync<Slot>(`SELECT ${T.slots} FROM slots WHERE id=?`, [id]))!;
   }
@@ -329,7 +331,9 @@ export class Repo {
       await this.writable(tx, slot.tanda_id);
       const t = this.now();
       const personId = await this.personFor(tx, ref, t);
-      await tx.runAsync('UPDATE slots SET person_id=?, updated_at=? WHERE id=?', [personId, t, slotId]);
+      if (personId === slot.person_id) return;
+      // turns before today stay out of the new holder's payment history
+      await tx.runAsync('UPDATE slots SET person_id=?, holder_since=?, updated_at=? WHERE id=?', [personId, this.today(), t, slotId]);
     });
   }
 
@@ -376,6 +380,7 @@ export class Repo {
     need(amountOk(p.amount), 'Escribe un monto válido');
     need(isValidISODate(p.date), 'Fecha inválida');
     need(METHODS.includes(p.method), 'Medio de pago inválido');
+    need(p.date <= this.today(), 'La fecha no puede ser futura');
     const t = this.now();
     const id = this.newId();
     await this.db.withTransactionAsync(async (tx) => {
@@ -422,6 +427,7 @@ export class Repo {
   async addPayout(p: { tandaId: string; round: number; amount: Cents; date: ISODate; note?: string | null }): Promise<Payout> {
     need(amountOk(p.amount, true), 'Escribe el monto entregado');
     need(isValidISODate(p.date), 'Fecha inválida');
+    need(p.date <= this.today(), 'La fecha no puede ser futura');
     const id = this.newId();
     const t = this.now();
     await this.db.withTransactionAsync(async (tx) => {

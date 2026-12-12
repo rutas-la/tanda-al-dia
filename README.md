@@ -1,25 +1,29 @@
-# Club al Día
+# Tanda al Día
 
-App Android (Expo / React Native) para que tesoreros y entrenadores de clubes deportivos amateur lleven las cuotas mensuales, sepan quién debe, recuerden por WhatsApp, armen convocatorias, tomen asistencia y lleven la caja del club.
+App Android (Expo / React Native) para quien organiza una tanda, junta, pandero o pasanaku: participantes, orden de turnos, aportes, atrasos, entrega del pozo y recordatorios por WhatsApp.
 
-- **100% local:** todo se guarda en SQLite en el teléfono. Sin servidor, sin cuentas, sin internet.
-- **Respaldo:** archivo JSON que el usuario guarda donde quiera (Drive, WhatsApp, correo) y restaura en otro teléfono.
-- **Pro (suscripción de Google Play vía RevenueCat):** equipos y jugadores ilimitados, recordatorio en serie, cobro a todo un equipo, informes PDF y Excel (CSV), ranking de asistencia.
-- **Sin costo por mensaje:** recordatorios, recibos y convocatorias usan enlaces `wa.me`.
+- **100% local:** todo se guarda en SQLite en el teléfono. Sin servidor, sin cuentas.
+- **No mueve dinero:** solo lleva las cuentas de la tanda.
+- **Respaldo:** archivo JSON que el usuario guarda donde quiera y restaura en otro teléfono.
+- **Pro (Google Play vía RevenueCat):** mensual 1,99 USD o pago único 9,99 USD. Tandas activas ilimitadas, recordatorios en serie, estado de cuenta PDF/CSV e historial de cumplimiento.
+- **Sin costo por mensaje:** recordatorios, recibos y mensajes de grupo usan enlaces `wa.me`.
 
-## Reglas de cobro
-- La cuota se genera una vez por mes y por jugador (índice único). Se rellenan hasta 12 meses hacia atrás si el jugador empezó antes.
-- Cada jugador tiene `billed_through`: los meses ya procesados (gratis, becado, de baja) **nunca** se cobran después.
-- Cambiar la cuota del club, del equipo o del jugador aplica **desde el mes siguiente**; nunca cambia meses ya cobrados.
-- Los pagos se aplican a la deuda más vieja primero (FIFO). Un jugador con pagos no se puede eliminar: se da de baja.
+## Reglas de la tanda
+- N números; el número en la posición k cobra el turno k. Una persona puede tener varios números.
+- Cada turno cada número aporta el monto. Opción: quien cobra no aporta su propio turno (pozo = monto × (N − 1)).
+- Los pagos de cada número se aplican al turno más viejo primero. Un número nunca puede pagar más que su total.
+- Un aporte está atrasado desde el día siguiente a la fecha del turno.
+- Los pozos se entregan en orden; solo se puede deshacer la última entrega.
+- Desde el primer aporte o entrega, el monto, la frecuencia, el inicio y la cantidad de números quedan fijos; se pueden cambiar turnos no cobrados y quién tiene un número.
+- Quincenal: si empieza el 15 o fin de mes, sigue la quincena (15 y último día); si no, el mismo día y 15 días después.
 
 ## Desarrollo
 ```bash
 npm install
-npm test            # 172 pruebas: lógica, base de datos, respaldo y 16 flujos de pantallas
+npm test            # 167 pruebas: fechas, reparto de pagos, base de datos, respaldo, mensajes y 21 flujos de pantallas
 npm run typecheck
 npx expo start      # requiere build de desarrollo por los módulos nativos
-npx expo export --platform web   # demo web (sql.js + localStorage, Pro desbloqueado)
+npx expo export --platform web && python3 scripts/inline-demo.py dist demo/index.html   # demo web de un solo archivo
 ```
 
 ## Variables de entorno (EAS → Environment variables)

@@ -94,6 +94,7 @@ const MIGRATIONS: string[] = [
     tanda_id TEXT NOT NULL REFERENCES tandas(id),
     person_id TEXT NOT NULL REFERENCES people(id),
     position INTEGER NOT NULL CHECK (position >= 1),
+    holder_since TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     deleted_at TEXT

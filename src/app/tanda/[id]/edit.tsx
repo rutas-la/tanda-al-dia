@@ -42,12 +42,14 @@ export default function EditTanda() {
     ]);
 
   const reopen = async () => {
-    if (!canAddTanda(activeCount, isPro)) return router.push({ pathname: '/paywall', params: { reason: 'tandas' } });
+    if (!x.finished && !canAddTanda(activeCount, isPro)) return router.push({ pathname: '/paywall', params: { reason: 'tandas' } });
     await repo.reopenTanda(x.tanda.id).then(reload).catch(fail('No se pudo abrir'));
   };
 
   const undoPayout = () => {
     if (!lastPayout?.payout) return;
+    // undoing the last pot of a finished tanda makes it active again: the free plan has room for one
+    if (x.finished && !x.closed && !canAddTanda(activeCount, isPro)) return router.push({ pathname: '/paywall', params: { reason: 'tandas' } });
     Alert.alert('Deshacer entrega', `¿Marcar el pozo del turno ${lastPayout.round} (${lastPayout.person?.name ?? '—'}, ${formatMoney(lastPayout.payout.amount, settings.currency)}) como no entregado?`, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Deshacer', style: 'destructive', onPress: () => repo.deletePayout(lastPayout.payout!.id).then(reload).catch(fail('No se pudo deshacer')) },

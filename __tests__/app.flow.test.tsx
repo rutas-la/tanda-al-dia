@@ -423,3 +423,44 @@ test('undo the last delivery', async () => {
   await fireEvent.press(await screen.findByTestId('undo-payout'));
   await eventually(async () => expect(await mockHandle.repo.listPayouts()).toEqual([]));
 });
+
+test('someone with two numbers chooses which one the payment goes to', async () => {
+  await onboard();
+  const t = await mockHandle.repo.createTanda(tandaInput({ startDate: addDays(TODAY, -7) }), people('Ana', 'Beto'));
+  const ana = (await mockHandle.repo.listPeople()).find((p) => p.name === 'Ana')!;
+  await mockHandle.repo.addSlot(t.id, { personId: ana.id });
+  await renderRouter(APP, { initialUrl: `/tanda/${t.id}` });
+  await fireEvent.press(await screen.findByTestId('pay-Ana'));
+  expect(await screen.findByTestId('pick-number')).toHaveTextContent(/Tiene 2 números/);
+  expect(screen.getByTestId('amount').props.value).toBe('1000');
+  await fireEvent.press(screen.getByTestId('number-3'));
+  await fireEvent.changeText(screen.getByTestId('amount'), '500');
+  await fireEvent.press(screen.getByTestId('save-payment'));
+  const third = (await slots(t.id))[2];
+  await eventually(async () => expect((await mockHandle.repo.listPayments()).map((p) => [p.slot_id, p.amount])).toEqual([[third.id, 50000]]));
+});
+
+test('free plan: undoing the last pot of a finished tanda needs room for an active one', async () => {
+  await onboard();
+  const done = await mockHandle.repo.createTanda(tandaInput({ startDate: addDays(TODAY, -7) }), people('Ana', 'Beto'));
+  await mockHandle.repo.addPayout({ tandaId: done.id, round: 1, amount: 0, date: addDays(TODAY, -7) });
+  await mockHandle.repo.addPayout({ tandaId: done.id, round: 2, amount: 0, date: TODAY });
+  await mockHandle.repo.createTanda(tandaInput({ name: 'Nueva' }), people('Caro', 'Dani'));
+  await renderRouter(APP, { initialUrl: `/tanda/${done.id}/edit` });
+  await fireEvent.press(await screen.findByTestId('undo-payout'));
+  expect(await screen.findByText(/El plan gratis incluye 1 tanda activa/)).toBeTruthy();
+  expect(await mockHandle.repo.listPayouts()).toHaveLength(2);
+});
+
+test('the draw is only offered before the first payment', async () => {
+  await onboard();
+  const t = await mockHandle.repo.createTanda(tandaInput(), people('Ana', 'Beto'));
+  await renderRouter(APP, { initialUrl: `/tanda/${t.id}?tab=calendar` });
+  expect(await screen.findByTestId('redraw')).toBeTruthy();
+  await act(async () => {
+    await mockHandle.repo.addPayment({ slotId: (await slots(t.id))[0].id, amount: 100, date: TODAY, method: 'cash' });
+  });
+  await renderRouter(APP, { initialUrl: `/tanda/${t.id}?tab=calendar` });
+  expect(await screen.findByTestId('share-calendar')).toBeTruthy();
+  expect(screen.queryByTestId('redraw')).toBeNull();
+});

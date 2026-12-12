@@ -28,6 +28,18 @@ describe('messages', () => {
     const text = renderMessage('late', ctx);
     expect(text).toContain('Hola Ana 👋, te escribe Rosa por la tanda «Oficina».');
     expect(text).toContain('de los turnos 1 y 2 por $2,000.00 (tienes 2 números), con 8 días de atraso');
+    expect(text).toContain('Así le entregamos el pozo completo');
+  });
+
+  it('once the late pots were delivered, the late reminder does not promise a complete pot', async () => {
+    const { repo, t } = await scenario();
+    await repo.addPayout({ tandaId: t.id, round: 1, amount: 0, date: '2027-01-04' });
+    await repo.addPayout({ tandaId: t.id, round: 2, amount: 0, date: '2027-01-11' });
+    const x = await summary(repo, t.id, '2027-01-12');
+    const group = groupByPerson(x.slots).find((g) => g.person?.name === 'Ana López')!;
+    const text = renderMessage('late', { summary: x, group, organizer: 'Rosa', currency: 'MXN', today: '2027-01-12' });
+    expect(text).not.toContain('pozo completo');
+    expect(text).toContain('¿Me lo puedes pasar hoy? Si ya pagaste');
   });
 
   it('upcoming reminder: next unpaid turn, who collects, and "hoy"', async () => {
@@ -47,7 +59,8 @@ describe('messages', () => {
   it('thanks message only when there is a payment', async () => {
     const ctx = await ctxFor('2027-01-12', 'Beto');
     expect(availableTemplates(ctx)).toContain('thanks');
-    expect(renderMessage('thanks', ctx)).toBe('Hola Beto, Rosa confirma que recibí tu aporte para la tanda «Oficina». ¡Estás al día, gracias!'.replace('Rosa confirma que recibí', 'Rosa confirma que recibí'));
+    expect(renderMessage('thanks', ctx)).toBe('Hola Beto, Rosa te confirma que recibió tu aporte para la tanda «Oficina». ¡Estás al día, gracias!');
+    expect(renderMessage('thanks', { ...ctx, organizer: '' })).toBe('Hola Beto, te confirmo que recibí tu aporte para la tanda «Oficina». ¡Estás al día, gracias!');
     expect(availableTemplates(await ctxFor('2027-01-12', 'Ana López'))).not.toContain('thanks');
   });
 

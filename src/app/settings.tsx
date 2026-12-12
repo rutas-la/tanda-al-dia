@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chip, colors, Field, s } from '../components/ui';
 import { BackupError, exportBackup, MAX_BACKUP_BYTES, parseBackup, restoreBackup } from '../data/backup';
-import { formatDateHuman } from '../domain/dates';
+import { formatDateHuman, todayISO } from '../domain/dates';
 import { CURRENCIES, currencyDecimals } from '../domain/money';
 import { FREE_ACTIVE_TANDAS, PRICING, PRIVACY_URL } from '../domain/plan';
 import { restore } from '../services/billing';
@@ -107,7 +107,7 @@ export default function SettingsScreen() {
       setPro(ok);
       Alert.alert(ok ? '¡Listo!' : 'Sin compras', ok ? 'Tu Pro está activo.' : 'No encontramos una compra de Pro en esta cuenta de Google.');
     } catch (e) {
-      Alert.alert('No se pudo restaurar', e instanceof Error ? e.message : '');
+      Alert.alert('No se pudo restaurar', 'Revisa tu conexión e inténtalo de nuevo.');
     }
   };
 
@@ -123,7 +123,7 @@ export default function SettingsScreen() {
         {!isPro ? (
           <Button testID="go-pro" title="Ver Pro" style={{ marginTop: 10 }} onPress={() => router.push('/paywall')} />
         ) : (
-          <Button title="Gestionar suscripción" kind="ghost" onPress={() => Linking.openURL(`https://play.google.com/store/account/subscriptions?package=${PRICING.packageName}`)} />
+          <Button title="Pagos y suscripciones en Google Play" kind="ghost" onPress={() => Linking.openURL(`https://play.google.com/store/account/subscriptions?package=${PRICING.packageName}`)} />
         )}
       </Card>
 
@@ -141,8 +141,10 @@ export default function SettingsScreen() {
 
       <Text style={[s.h2, { marginTop: 28, marginBottom: 10 }]}>Respaldo</Text>
       <Text style={[s.muted, { marginBottom: 10 }]}>
-        Tus tandas viven solo en este teléfono. Guarda un respaldo de vez en cuando (en Google Drive o enviándotelo por WhatsApp) para no perderlas si cambias o pierdes el teléfono.
-        {settings.lastBackupAt ? ` Último respaldo: ${formatDateHuman(settings.lastBackupAt.slice(0, 10))}.` : ' Todavía no guardaste ninguno.'}
+        Tus tandas se guardan en este teléfono (y en la copia automática de Android, si la tienes activada). Guarda un respaldo de vez en cuando (en Google Drive o enviándotelo por WhatsApp) para no perderlas si cambias o pierdes el teléfono.
+        {settings.lastBackupAt && !Number.isNaN(Date.parse(settings.lastBackupAt))
+          ? ` Último respaldo: ${formatDateHuman(todayISO(new Date(settings.lastBackupAt)))}.`
+          : ' Todavía no guardaste ninguno.'}
       </Text>
       <Button testID="backup-export" title="Guardar respaldo" kind="secondary" loading={backupBusy === 'export'} onPress={doBackup} />
       <Button testID="backup-import" title="Restaurar desde un respaldo" kind="secondary" style={{ marginTop: 10 }} loading={backupBusy === 'import'} onPress={doImport} />

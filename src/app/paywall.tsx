@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { Button, Card, colors, s } from '../components/ui';
@@ -40,10 +40,15 @@ export default function Paywall() {
       if (await buy(o)) {
         setPro(true);
         goBack();
+      } else {
+        Alert.alert('Pago pendiente', 'Google Play todavía no confirmó el pago. Pro se activa solo en cuanto se confirme (si pagaste en efectivo, puede tardar).');
       }
     } catch (e) {
-      const cancelled = (e as { userCancelled?: boolean })?.userCancelled;
-      if (!cancelled) Alert.alert('No se completó la compra', e instanceof Error ? e.message : '');
+      const err = e as { userCancelled?: boolean; code?: string | number };
+      if (err?.userCancelled) return;
+      if (String(err?.code) === '20' || String(err?.code) === 'PAYMENT_PENDING_ERROR')
+        Alert.alert('Pago pendiente', 'Google Play todavía no confirmó el pago. Pro se activa solo en cuanto se confirme.');
+      else Alert.alert('No se completó la compra', 'Google Play no pudo completar la compra. Revisa tu conexión y tu medio de pago e inténtalo de nuevo.');
     } finally {
       setBuying(null);
     }
@@ -54,7 +59,9 @@ export default function Paywall() {
   const detail = (o: Offer) =>
     o.period === 'lifetime'
       ? `Un solo pago de ${o.price}. Sin suscripción.`
-      : `${o.trialDays ? `${o.trialDays} días gratis, después ` : ''}${o.price} ${o.period === 'yearly' ? 'al año' : 'al mes'}, renovación automática`;
+      : o.period === 'other'
+        ? o.price
+        : `${o.trialDays ? `${o.trialDays} días gratis, después ` : ''}${o.price} ${o.period === 'yearly' ? 'al año' : 'al mes'}, renovación automática`;
   const hasSub = offers.some((o) => o.period === 'monthly' || o.period === 'yearly');
 
   return (
@@ -99,7 +106,7 @@ export default function Paywall() {
             setPro(ok);
             Alert.alert(ok ? '¡Listo!' : 'Sin compras', ok ? 'Tu Pro está activo.' : 'No encontramos una compra de Pro en esta cuenta de Google.');
           } catch (e) {
-            Alert.alert('No se pudo restaurar', e instanceof Error ? e.message : '');
+            Alert.alert('No se pudo restaurar', 'Revisa tu conexión e inténtalo de nuevo.');
           }
         }}
       />

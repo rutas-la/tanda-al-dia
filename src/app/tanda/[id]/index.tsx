@@ -196,9 +196,13 @@ function CalendarTab({ x, today, currency }: { x: TandaSummary; today: string; c
     if (!swapFrom) return setSwapFrom(r);
     if (swapFrom.round === r.round) return setSwapFrom(null);
     const a = swapFrom;
+    // when whoever collects does not pay that turn, moving turns moves which turn each of them owes
+    const shift = !x.tanda.recipient_pays && x.started;
     Alert.alert(
       'Cambiar turnos',
-      `${a.person?.name ?? '—'} pasa al turno ${r.round} (${formatDateShort(r.date)}) y ${r.person?.name ?? '—'} al turno ${a.round} (${formatDateShort(a.date)}).`,
+      `${a.person?.name ?? '—'} pasa al turno ${r.round} (${formatDateShort(r.date)}) y ${r.person?.name ?? '—'} al turno ${a.round} (${formatDateShort(a.date)}).${
+        shift ? '\n\nOjo: en esta tanda quien cobra no aporta ese turno. Los aportes ya hechos por estos dos números se reacomodan y alguno puede quedar debiendo un turno que antes no le tocaba pagar.' : ''
+      }`,
       [
         { text: 'Cancelar', style: 'cancel', onPress: () => setSwapFrom(null) },
         {
@@ -275,7 +279,7 @@ function CalendarTab({ x, today, currency }: { x: TandaSummary; today: string; c
           style={{ flex: 1 }}
           onPress={() => router.push({ pathname: '/tanda/[id]/share', params: { id: x.tanda.id, kind: 'calendar' } })}
         />
-        {!x.closed && !anyDelivered ? <Button testID="redraw" title="🎲 Sortear" kind="secondary" style={{ flex: 1 }} onPress={draw} /> : null}
+        {!x.closed && !anyDelivered && !x.started ? <Button testID="redraw" title="🎲 Sortear" kind="secondary" style={{ flex: 1 }} onPress={draw} /> : null}
       </View>
     </ScrollView>
   );

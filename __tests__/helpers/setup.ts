@@ -6,7 +6,7 @@ import { memoryDb, seqIds, fixedClock } from './sqlite';
 export async function setup() {
   const db = memoryDb();
   await migrate(db);
-  const repo = new Repo(db, seqIds(), fixedClock());
+  const repo = new Repo(db, seqIds(), fixedClock(), () => '2030-01-01');
   return { db, repo };
 }
 
