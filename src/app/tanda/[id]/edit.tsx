@@ -55,7 +55,7 @@ export default function EditTanda() {
   };
 
   const remove = () =>
-    Alert.alert('Eliminar tanda', `Se borran la tanda «${x.tanda.name}», sus turnos, aportes y entregas. Los contactos quedan. No se puede deshacer.`, [
+    Alert.alert('Eliminar tanda', `Se borrará «${x.tanda.name}» con sus turnos, aportes y entregas. Los contactos quedan. No se puede deshacer.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',

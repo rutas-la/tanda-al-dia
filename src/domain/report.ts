@@ -1,5 +1,6 @@
 import { formatDateHuman } from './dates';
 import { formatMoney } from './money';
+import { tandaTitle } from './reminders';
 import { frequencyLabel } from './schedule';
 import { TandaSummary } from './types';
 
@@ -58,7 +59,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
 .kpi b{display:block;font-size:15px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e1ee;padding:5px 6px;text-align:left}
 th{background:#f3f0f9}.n{text-align:right;white-space:nowrap}.late{color:#b42318;font-weight:600}
 </style></head><body>
-<h1>Tanda «${esc(t.name)}»</h1>
+<h1>${esc(tandaTitle(t.name))}</h1>
 <div class="muted">${summary.size} números · ${esc(frequencyLabel(t.frequency))} · aporte ${money(t.amount)} por número · pozo ${money(
     summary.rounds[0]?.pot ?? 0,
   )}${t.commission ? ` (comisión ${money(t.commission)})` : ''}</div>

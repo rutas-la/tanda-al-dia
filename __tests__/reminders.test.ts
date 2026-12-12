@@ -1,4 +1,4 @@
-import { availableTemplates, calendarText, groupStatusText, nextShare, payoutText, receiptText, renderMessage, suggestTemplate, turnsLabel } from '../src/domain/reminders';
+import { availableTemplates, calendarText, groupStatusText, nextShare, payoutText, receiptText, renderMessage, suggestTemplate, tandaRef, tandaTitle, turnsLabel } from '../src/domain/reminders';
 import { groupByPerson } from '../src/domain/tanda';
 import { base, names, setup, summary } from './helpers/setup';
 
@@ -100,5 +100,17 @@ describe('group texts', () => {
     expect(turnsLabel([])).toBe('');
     expect(turnsLabel([3])).toBe('del turno 3');
     expect(turnsLabel([1, 2, 4])).toBe('de los turnos 1, 2 y 4');
+  });
+});
+
+describe('tanda names', () => {
+  it('does not repeat "tanda" when the name already says it', () => {
+    expect(tandaRef('Oficina')).toBe('la tanda «Oficina»');
+    expect(tandaRef(' Tanda de la oficina ')).toBe('«Tanda de la oficina»');
+    expect(tandaRef('Junta familiar')).toBe('«Junta familiar»');
+    expect(tandaRef('Pasanaku del mercado')).toBe('«Pasanaku del mercado»');
+    expect(tandaRef('Tandem')).toBe('la tanda «Tandem»');
+    expect(tandaTitle('Oficina')).toBe('Tanda «Oficina»');
+    expect(tandaTitle('Círculo de ahorro')).toBe('«Círculo de ahorro»');
   });
 });

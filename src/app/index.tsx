@@ -33,7 +33,7 @@ function TandaCard({ x, currency, today }: { x: TandaSummary; currency: string; 
         <Text style={[s.h2, { flex: 1 }]} numberOfLines={1}>
           {x.tanda.name}
         </Text>
-        {x.finished ? <Badge text="Terminada 🎉" tone="ok" /> : x.closed ? <Badge text="Cerrada" tone="muted" /> : n ? <RoundBadge state={n.state} due={n.date <= today} /> : null}
+        {x.finished ? <Badge text="Terminada 🎉" tone="ok" /> : x.closed ? <Badge text="Cerrada" tone="muted" /> : n ? <RoundBadge state={n.state} date={n.date} today={today} /> : null}
       </View>
       <Text style={[s.muted, { marginTop: 4 }]}>
         {x.size} números · {frequencyLabel(x.tanda.frequency).toLowerCase()} · {money(x.tanda.amount)}

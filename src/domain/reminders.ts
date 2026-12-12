@@ -25,6 +25,20 @@ function joinEs(parts: string[]): string {
   return parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
 }
 
+const GROUP_WORD = /^(tanda|junta|pandero|pasanaku|natillera|cundina|vaquita|cadena|c[ií]rculo|rosca|polla|san)\b/i;
+
+/** "la tanda «Oficina»", or just "«Tanda de la oficina»" when the name already says what it is. */
+export function tandaRef(name: string): string {
+  const n = name.trim();
+  return GROUP_WORD.test(n) ? `«${n}»` : `la tanda «${n}»`;
+}
+
+/** Title for headers: "Tanda «Oficina»" or "«Junta familiar»". */
+export function tandaTitle(name: string): string {
+  const n = name.trim();
+  return GROUP_WORD.test(n) ? `«${n}»` : `Tanda «${n}»`;
+}
+
 export function firstName(name: string | null | undefined): string {
   return (name ?? '').trim().split(/\s+/)[0] || '';
 }
@@ -73,8 +87,8 @@ export function renderMessage(key: TemplateKey, ctx: MessageContext): string {
   const money = (c: Cents) => formatMoney(c, currency);
   const name = firstName(group.person?.name);
   const from = ctx.organizer.trim() ? `te escribe ${ctx.organizer.trim()} ` : 'te escribo ';
-  const tanda = summary.tanda.name.trim();
-  const intro = `Hola ${name} 👋, ${from}por la tanda «${tanda}».`;
+  const tanda = tandaRef(summary.tanda.name);
+  const intro = `Hola ${name} 👋, ${from}por ${tanda}.`;
   const numbers = group.slots.length > 1 ? ` (tienes ${group.slots.length} números)` : '';
   switch (key) {
     case 'late': {
@@ -95,11 +109,11 @@ export function renderMessage(key: TemplateKey, ctx: MessageContext): string {
       const r = nextCollect(summary, group.personId);
       if (!r) return `${intro} ¡Gracias por participar!`;
       const when = r.date === today ? 'hoy' : `el ${formatDateShort(r.date)}`;
-      return `¡Hola ${name}! 🎉 En la tanda «${tanda}» te toca cobrar el turno ${r.round} ${when}: ${money(r.pot)}. Te aviso cuando esté completo para entregártelo.`;
+      return `¡Hola ${name}! 🎉 En ${tanda} te toca cobrar el turno ${r.round} ${when}: ${money(r.pot)}. Te aviso cuando esté completo para entregártelo.`;
     }
     case 'thanks': {
       const pending = group.dueNow;
-      return `Hola ${name}, ${ctx.organizer.trim() ? `${ctx.organizer.trim()} confirma` : 'confirmo'} que recibí tu aporte para la tanda «${tanda}». ${
+      return `Hola ${name}, ${ctx.organizer.trim() ? `${ctx.organizer.trim()} confirma` : 'confirmo'} que recibí tu aporte para ${tanda}. ${
         pending > 0 ? `Queda pendiente ${money(pending)}.` : '¡Estás al día, gracias!'
       }`;
     }
@@ -128,7 +142,7 @@ export function receiptText(opts: {
 }): string {
   const money = (c: Cents) => formatMoney(c, opts.currency);
   const lines = [
-    `🧾 Recibo${opts.receiptNo ? ` N.º ${opts.receiptNo}` : ''} · Tanda «${opts.tandaName.trim()}»`,
+    `🧾 Recibo${opts.receiptNo ? ` N.º ${opts.receiptNo}` : ''} · ${tandaTitle(opts.tandaName)}`,
     `Recibí ${money(opts.amount)} de ${opts.personName.trim()} (${METHOD_LABEL[opts.method]}) el ${formatDateHuman(opts.date)}.`,
   ];
   if (opts.rounds.length) lines.push(`Aporte ${turnsLabel(opts.rounds)}.`);
@@ -141,7 +155,7 @@ export function receiptText(opts: {
 export function groupStatusText(summary: TandaSummary, round: RoundSummary, currency: string, today: ISODate): string {
   const money = (c: Cents) => formatMoney(c, currency);
   const t = summary.tanda;
-  const lines = [`📋 Tanda «${t.name.trim()}» · Turno ${round.round} de ${summary.size}`];
+  const lines = [`📋 ${tandaTitle(t.name)} · Turno ${round.round} de ${summary.size}`];
   const when = round.date === today ? 'hoy' : formatDateShort(round.date);
   if (round.person) lines.push(`💰 Cobra: ${round.person.name.trim()} (${when}) · ${money(round.pot)}`);
   lines.push(`Aporte: ${money(t.amount)} por número`);
@@ -175,7 +189,7 @@ export function calendarText(summary: TandaSummary, currency: string): string {
   const money = (c: Cents) => formatMoney(c, currency);
   const t = summary.tanda;
   const lines = [
-    `🗓️ Tanda «${t.name.trim()}»`,
+    `🗓️ ${tandaTitle(t.name)}`,
     `${summary.size} números · ${frequencyLabel(t.frequency).toLowerCase()} · aporte ${money(t.amount)} · pozo ${money(summary.rounds[0]?.pot ?? 0)}`,
     '',
   ];
@@ -185,7 +199,7 @@ export function calendarText(summary: TandaSummary, currency: string): string {
 
 export function payoutText(opts: { tandaName: string; round: number; personName: string; amount: Cents; date: ISODate; currency: string; next?: { personName: string; date: ISODate } | null }): string {
   const lines = [
-    `✔️ Tanda «${opts.tandaName.trim()}»: el ${formatDateHuman(opts.date)} se entregó el pozo del turno ${opts.round} a ${opts.personName.trim()} (${formatMoney(opts.amount, opts.currency)}).`,
+    `✔️ ${tandaTitle(opts.tandaName)}: el ${formatDateHuman(opts.date)} se entregó el pozo del turno ${opts.round} a ${opts.personName.trim()} (${formatMoney(opts.amount, opts.currency)}).`,
   ];
   if (opts.next) lines.push(`Próximo turno: ${opts.next.personName.trim()}, ${formatDateShort(opts.next.date)}.`);
   return lines.join('\n');

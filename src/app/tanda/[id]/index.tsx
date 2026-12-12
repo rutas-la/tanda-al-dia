@@ -55,7 +55,7 @@ function TurnTab({ x, today, currency }: { x: TandaSummary; today: string; curre
             <Text style={[s.muted, { fontWeight: '700' }]}>
               TURNO {r.round} DE {x.size}
             </Text>
-            <RoundBadge state={r.state} due={r.date <= today} />
+            <RoundBadge state={r.state} date={r.date} today={today} />
           </View>
           <Text testID="next-recipient" style={[s.h1, { marginTop: 6 }]}>
             Cobra {r.person?.name ?? '—'}
@@ -264,7 +264,7 @@ function CalendarTab({ x, today, currency }: { x: TandaSummary; today: string; c
               {r.payout ? ` · entregado ${money(r.payout.amount)}` : ''}
             </Text>
           </View>
-          <RoundBadge state={r.state} due={r.date <= today} />
+          <RoundBadge state={r.state} date={r.date} today={today} />
         </Pressable>
       ))}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>

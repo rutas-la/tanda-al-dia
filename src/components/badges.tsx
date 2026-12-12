@@ -20,14 +20,14 @@ export function DueBadge({ status, date }: { status: DueStatus; date?: string })
   }
 }
 
-export function RoundBadge({ state, due }: { state: RoundState; due?: boolean }) {
+export function RoundBadge({ state, date, today }: { state: RoundState; date: string; today: string }) {
   switch (state) {
     case 'delivered':
       return <Badge text="Entregado ✓" tone="ok" />;
     case 'ready':
       return <Badge text="Listo para entregar" tone="warn" />;
     case 'collecting':
-      return due ? <Badge text="Faltan aportes" tone="danger" /> : <Badge text="Juntando" tone="warn" />;
+      return date < today ? <Badge text="Faltan aportes" tone="danger" /> : date === today ? <Badge text="Se entrega hoy" tone="warn" /> : <Badge text="Juntando" tone="warn" />;
     default:
       return <Badge text="Próximo" tone="muted" />;
   }
