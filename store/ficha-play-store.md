@@ -7,7 +7,7 @@
 - **Etiquetas:** organizador, ahorro en grupo, recordatorios
 - **Correo de contacto:** apps.ba.digital@gmail.com
 - **Desarrollador / responsable:** BA Digital
-- **Política de privacidad:** https://rutas-la.github.io/tanda-al-dia/privacidad.html (ver PUBLICAR.md)
+- **Política de privacidad:** https://rutas-la.github.io/politicas/tanda-al-dia/privacidad.html
 - **Público objetivo:** solo 18+
 - **Anuncios:** No contiene anuncios
 

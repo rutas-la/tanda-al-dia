@@ -38,7 +38,7 @@ Para probar antes en tu teléfono: `npx eas-cli@latest build -p android --profil
 
 ## 6. Datos legales antes de enviar
 - `docs/privacidad.html` y `store/ficha-play-store.md`: correo de contacto (apps.ba.digital@gmail.com) y responsable (BA Digital) ya completados.
-- Publicar `docs/privacidad.html` en una URL pública. La app enlaza a `https://rutas-la.github.io/tanda-al-dia/privacidad.html` (GitHub Pages: Settings → Pages → rama `main`, carpeta `/docs`; en repos privados requiere GitHub Pro). Si usas otra URL, cambia `PRIVACY_URL` en `src/domain/plan.ts`.
+- Política de privacidad: ya publicada en https://rutas-la.github.io/politicas/tanda-al-dia/privacidad.html (repo público `rutas-la/politicas`, GitHub Pages). Si cambias el texto de `docs/privacidad.html`, copia el archivo también a `politicas/tanda-al-dia/privacidad.html` e `index.html`.
 
 ## 7. Pruebas y lanzamiento
 1. Prueba interna → instalar desde Play → comprar con una cuenta de licencia de pruebas (mensual y para siempre).

@@ -8,7 +8,7 @@ export const PRICING = {
   packageName: 'com.rutasla.tandaaldia',
 } as const;
 
-export const PRIVACY_URL = 'https://rutas-la.github.io/tanda-al-dia/privacidad.html';
+export const PRIVACY_URL = 'https://rutas-la.github.io/politicas/tanda-al-dia/privacidad.html';
 
 export type Feature = 'unlimited_tandas' | 'bulk_reminders' | 'reports' | 'history';
 
