@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Tanda al Día",
+    "slug": "tanda-al-dia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.rutasla.tandaaldia"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5B21B6",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rutasla.tandaaldia",
+      "versionCode": 1,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
+      "allowBackup": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-sharing",
+      "expo-localization",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false
+          },
+          "sitemap": false
+        }
+      ]
+    ],
+    "scheme": "tandaaldia",
+    "description": "Organiza tu tanda, junta o pandero: turnos, aportes, atrasos y recordatorios por WhatsApp.",
+    "experiments": {
+      "typedRoutes": false
+    },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F5FB"
+    },
+    "extra": {
+      "eas": {}
+    }
+  }
+}
