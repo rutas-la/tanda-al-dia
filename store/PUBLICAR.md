@@ -37,7 +37,7 @@ Para probar antes en tu teléfono: `npx eas-cli@latest build -p android --profil
 5. RevenueCat: añadir la app Android con el paquete `com.rutasla.tandaaldia`, subir la credencial de cuenta de servicio de Play, importar los dos productos, crear el entitlement `pro` con ambos y el offering `default` con dos paquetes: **Monthly** (`$rc_monthly` → `tanda_pro_mensual`) y **Lifetime** (`$rc_lifetime` → `tanda_pro_vitalicio`). Usa esos tipos de paquete: la app los reconoce para mostrar "Mensual" y "Para siempre". Copiar la clave pública `goog_...` a EAS (paso 3) y recompilar.
 
 ## 6. Datos legales antes de enviar
-- `docs/privacidad.html` y `store/ficha-play-store.md`: reemplazar `[CORREO DE CONTACTO]` y `[NOMBRE DEL RESPONSABLE]`.
+- `docs/privacidad.html` y `store/ficha-play-store.md`: correo de contacto (apps.ba.digital@gmail.com) y responsable (BA Digital) ya completados.
 - Publicar `docs/privacidad.html` en una URL pública. La app enlaza a `https://rutas-la.github.io/tanda-al-dia/privacidad.html` (GitHub Pages: Settings → Pages → rama `main`, carpeta `/docs`; en repos privados requiere GitHub Pro). Si usas otra URL, cambia `PRIVACY_URL` en `src/domain/plan.ts`.
 
 ## 7. Pruebas y lanzamiento
