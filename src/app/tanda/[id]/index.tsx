@@ -77,7 +77,7 @@ function TurnTab({ x, today, currency }: { x: TandaSummary; today: string; curre
             />
             <Button
               testID="share-status"
-              title="Avisar al grupo"
+              title="Al grupo"
               kind="whatsapp"
               style={{ flex: 1 }}
               onPress={() => router.push({ pathname: '/tanda/[id]/share', params: { id: x.tanda.id, round: String(r.round) } })}
